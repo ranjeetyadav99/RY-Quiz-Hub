@@ -1418,59 +1418,6 @@
         }
         return `RY AI Tutor (${state.board} • ${state.cls} • ${bookObj.title}): Try answering the active question first, or click "Practice MCQ" for an instant drill.`;
       }
-<!-- RY AI Tutor Slide Drawer -->
-<aside
-  id="ry-ai-drawer"
-  class="ry-ai-drawer"
-  aria-label="RY AI Tutor Slide Panel"
-  aria-hidden="true"
->
-  <div class="ry-ai-drawer-header">
-    <div class="ry-ai-brand">
-      <span class="ry-ai-monogram">RY</span>
-      <div>
-        <h2 class="ry-ai-title">RY AI Tutor</h2>
-        <p class="ry-ai-subtitle">Instant hints, explanations &amp; voice help</p>
-      </div>
-    </div>
-    <button
-      type="button"
-      id="ry-ai-close"
-      class="ry-ai-close-btn"
-      aria-label="Close AI Tutor"
-    >
-      ✕
-    </button>
-  </div>
-
-  <div id="ry-ai-messages" class="ry-ai-messages" role="log" aria-live="polite">
-    <div class="ry-ai-msg ry-ai-msg--bot">
-      Namaste! Kisi bhi question ka explanation, formula, ya hint chahiye to yahan poochho.
-    </div>
-  </div>
-
-  <div class="ry-ai-quick-actions">
-    <button type="button" class="ry-ai-chip" data-prompt="Explain this question">Explain</button>
-    <button type="button" class="ry-ai-chip" data-prompt="Give me a hint">Hint</button>
-    <button type="button" class="ry-ai-chip" data-prompt="Read current question">Read Aloud</button>
-  </div>
-
-  <form id="ry-ai-form" class="ry-ai-form">
-    <input
-      type="text"
-      id="ry-ai-input"
-      class="ry-ai-input"
-      placeholder="Apna sawaal ya doubt likhein..."
-      autocomplete="off"
-      required
-    />
-    <button type="submit" class="ry-ai-send-btn">Send</button>
-  </form>
-</aside>
-
-<!-- Backdrop for mobile/outside tap -->
-<div id="ry-ai-backdrop" class="ry-ai-backdrop" hidden></div>
-
       async function askAiTutor(promptText) {
         document.getElementById('aiDrawer').classList.remove('hidden');
         appendAiMessage('user', promptText);
