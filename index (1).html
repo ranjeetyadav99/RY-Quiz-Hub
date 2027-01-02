@@ -1,0 +1,1604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ranjeet Yadav Quiz Hub — Live Smart Education</title>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Cinzel, Playfair Display, Plus Jakarta Sans, Poppins, Noto Sans Devanagari, Tiro Devanagari Hindi -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Playfair+Display:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Poppins:wght@400;500;600;700;800&family=Tiro+Devanagari+Hindi:ital@0;1&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'Poppins', 'Noto Sans Devanagari', 'sans-serif'],
+            serif: ['Cinzel', 'Playfair Display', 'Tiro Devanagari Hindi', 'serif'],
+            devanagari: ['Tiro Devanagari Hindi', 'Noto Sans Devanagari', 'serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#070a12',
+              900: '#0b0f19',
+              850: '#0f1524',
+              800: '#111827',
+              700: '#1f2937',
+            },
+            gold: {
+              100: '#fdf6dc',
+              200: '#f5d77f',
+              300: '#e8c766',
+              400: '#d4af37',
+              500: '#b89228',
+              600: '#8f6f1b',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* Base Typography & Theme */
+    html, body {
+      background-color: #0b0f19;
+      color: #f1f5f9;
+      min-height: 100vh;
+      overflow-x: hidden;
+      font-family: 'Plus Jakarta Sans', 'Poppins', 'Noto Sans Devanagari', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Crisp Devanagari Typography for Hindi, Maithili, and Marathi */
+    body.devanagari-active {
+      font-family: 'Noto Sans Devanagari', 'Plus Jakarta Sans', sans-serif;
+      line-height: 1.6;
+    }
+    body.devanagari-active h1,
+    body.devanagari-active h2,
+    body.devanagari-active h3,
+    body.devanagari-active #questionText {
+      font-family: 'Tiro Devanagari Hindi', 'Noto Sans Devanagari', serif;
+      line-height: 1.6;
+      letter-spacing: 0.01em;
+    }
+
+    /* Fullscreen Canvases */
+    #bgCanvas, #confettiCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #bgCanvas { z-index: 0; }
+    #confettiCanvas { z-index: 60; }
+
+    /* Metallic Gold Text */
+    .text-gold-gradient {
+      background: linear-gradient(135deg, #fdf6dc 0%, #f5d77f 35%, #d4af37 70%, #9c7718 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    /* Glassmorphism Surface */
+    .glass-card {
+      background: linear-gradient(145deg, rgba(17, 24, 39, 0.88), rgba(11, 15, 25, 0.94));
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(212, 175, 55, 0.24);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    /* Gold CTA Button */
+    .btn-gold {
+      background: linear-gradient(135deg, #f5d77f 0%, #d4af37 55%, #b89228 100%);
+      color: #0b0f19;
+      box-shadow: 0 4px 18px rgba(212, 175, 55, 0.28);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, filter 0.2s ease;
+      will-change: transform;
+    }
+    .btn-gold:hover:not(:disabled) {
+      filter: brightness(1.07);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 26px rgba(212, 175, 55, 0.44);
+    }
+    .btn-gold:active:not(:disabled) {
+      transform: translateY(0) scale(0.97);
+    }
+    .btn-gold:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Illustrated Book Cover Cards */
+    .book-card {
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    .book-card:hover { transform: translateY(-5px) scale(1.02); }
+    .book-card:active { transform: translateY(-1px) scale(0.985); }
+    .book-spine {
+      box-shadow: inset 10px 0 18px -6px rgba(0, 0, 0, 0.6), 0 10px 22px rgba(0, 0, 0, 0.42);
+      transition: border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+
+    /* Staggered Option Entry */
+    .opt-btn {
+      opacity: 0;
+      transform: translate3d(0, 10px, 0);
+      animation: optionStaggerIn 0.34s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.2s ease, border-color 0.2s ease, opacity 0.2s ease;
+      will-change: transform, opacity;
+    }
+    .opt-btn:hover:not(:disabled) { transform: translate3d(0, -2px, 0); }
+    .opt-btn:active:not(:disabled) { transform: scale(0.985); }
+
+    /* Smooth Progress & Countdown Bars */
+    #quizProgressBar {
+      transform-origin: left center;
+      transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+    }
+    #autoNextProgressBar {
+      transform-origin: left center;
+      will-change: transform;
+    }
+
+    /* Keyframes */
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translate3d(0, 16px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+    .animate-view { animation: fadeSlideUp 0.38s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes optionStaggerIn {
+      from { opacity: 0; transform: translate3d(0, 10px, 0); }
+      to { opacity: 1; transform: translate3d(0, 0, 0); }
+    }
+
+    @keyframes scoreBump {
+      0% { transform: scale(1); }
+      45% { transform: scale(1.16); }
+      100% { transform: scale(1); }
+    }
+    .animate-score-bump { animation: scoreBump 0.32s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      20%, 60% { transform: translate3d(-7px, 0, 0); }
+      40%, 80% { transform: translate3d(7px, 0, 0); }
+    }
+    .animate-shake { animation: shakeWrong 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @keyframes popBadge {
+      0% { transform: scale(0.84); opacity: 0; }
+      70% { transform: scale(1.04); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop { animation: popBadge 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(212, 175, 55, 0.42); }
+      50% { box-shadow: 0 0 0 11px rgba(212, 175, 55, 0); }
+    }
+    .ai-fab-pulse { animation: pulseGold 2.6s ease-in-out infinite; }
+
+    @keyframes waveBar {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar {
+      width: 3px;
+      height: 14px;
+      transform-origin: bottom center;
+      background-color: #34d399;
+      border-radius: 99px;
+      animation: waveBar 0.72s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+    }
+    .wave-bar:nth-child(2) { animation-delay: 0.14s; }
+    .wave-bar:nth-child(3) { animation-delay: 0.28s; }
+
+    /* Accessibility: Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0b0f19; }
+    ::-webkit-scrollbar-thumb { background: rgba(212, 175, 55, 0.35); border-radius: 99px; }
+  </style>
+</head>
+<body class="font-sans antialiased selection:bg-gold-400/30 selection:text-gold-100">
+
+  <!-- Background Particle Canvas -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Main Shell -->
+  <div class="relative z-10 min-h-screen flex flex-col">
+
+    <!-- ==================== NAVBAR ==================== -->
+    <header class="w-full sticky top-0 z-30 border-b border-gold-400/20 bg-obsidian-900/85 backdrop-blur-md">
+      <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <!-- Brand Logo + Royal RY Monogram -->
+        <button id="brandHomeBtn" type="button" class="flex items-center gap-2.5 text-left focus:outline-none">
+          <div class="w-10 h-10 sm:w-11 sm:h-11 flex-shrink-0">
+            <svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-md" aria-label="RY Monogram">
+              <defs>
+                <linearGradient id="ryGoldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fdf6dc" />
+                  <stop offset="45%" stop-color="#d4af37" />
+                  <stop offset="100%" stop-color="#8f6f1b" />
+                </linearGradient>
+                <linearGradient id="ryShieldGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#1f2937" />
+                  <stop offset="100%" stop-color="#070a12" />
+                </linearGradient>
+              </defs>
+              <polygon points="36,8 84,8 112,36 112,84 84,112 36,112 8,84 8,36" fill="url(#ryShieldGrad)" stroke="url(#ryGoldGrad)" stroke-width="4.5" />
+              <polygon points="41,15 79,15 105,41 105,79 79,105 41,105 15,79 15,41" fill="none" stroke="url(#ryGoldGrad)" stroke-width="1.2" opacity="0.6" />
+              <path d="M46,32 L51,21 L60,29 L69,21 L74,32 Z" fill="url(#ryGoldGrad)" />
+              <rect x="46" y="34" width="28" height="2.6" rx="1.2" fill="url(#ryGoldGrad)" />
+              <text x="60" y="79" text-anchor="middle" font-family="Cinzel, Georgia, serif" font-weight="800" font-size="40" letter-spacing="-2" fill="url(#ryGoldGrad)">RY</text>
+            </svg>
+          </div>
+          <div class="leading-tight">
+            <h1 class="font-serif text-sm sm:text-lg font-bold tracking-wider text-gold-gradient">Ranjeet Yadav Quiz Hub</h1>
+            <p class="text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-slate-400">Smart Board Prep • AI Voice</p>
+          </div>
+        </button>
+
+        <!-- Navbar Controls -->
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <select id="headerLangSelect" aria-label="Select Language" class="px-2.5 py-1.5 sm:py-2 rounded-xl border border-gold-400/30 bg-obsidian-800/90 text-[11px] sm:text-xs font-semibold text-gold-200 focus:outline-none focus:border-gold-300 cursor-pointer">
+            <option value="en">English</option>
+            <option value="hi">हिन्दी</option>
+            <option value="mai">मैथिली</option>
+            <option value="mr">मराठी</option>
+            <option value="gu">ગુજરાતી</option>
+          </select>
+
+          <button id="headerVoiceToggle" type="button" class="px-2.5 py-1.5 sm:py-2 rounded-xl border border-gold-400/25 bg-obsidian-800/90 text-[11px] sm:text-xs font-semibold text-emerald-300 hover:border-gold-300 transition-colors flex items-center gap-1.5">
+            <span id="voiceIconSpan">🔊</span>
+            <span id="voiceLabelSpan">AI Voice: ON</span>
+          </button>
+
+          <button id="headerAutoNextToggle" type="button" class="px-2.5 py-1.5 sm:py-2 rounded-xl border border-emerald-400/35 bg-emerald-500/10 text-[11px] sm:text-xs font-semibold text-emerald-300 hover:bg-emerald-500/20 transition-colors">
+            Auto-Next: ON
+          </button>
+
+          <button id="openRecordsBtn" type="button" class="px-2.5 sm:px-3 py-1.5 sm:py-2 rounded-xl border border-gold-400/25 bg-obsidian-800/90 text-[11px] sm:text-xs font-semibold text-gold-200 hover:border-gold-300 transition-colors flex items-center gap-1">
+            <span>📊</span>
+            <span id="recordsBtnLabel" class="hidden sm:inline">My Records</span>
+          </button>
+
+          <button id="openAuthBtn" type="button" class="btn-gold px-3 sm:px-3.5 py-1.5 sm:py-2 rounded-xl text-[11px] sm:text-xs font-bold flex items-center gap-1.5">
+            <span>👤</span>
+            <span id="authBtnText">Login / Sign In</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ==================== MAIN CONTENT ==================== -->
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+      <!-- 1. QUIZ SETUP SCREEN -->
+      <section id="homeScreen" class="animate-view space-y-6">
+        <div class="text-center max-w-2xl mx-auto space-y-2.5">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-gold-400/10 border border-gold-400/30 text-[11px] font-semibold uppercase tracking-[0.2em] text-gold-200">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+            Live Interactive Quiz Engine
+          </div>
+          <h2 class="font-serif text-2xl sm:text-4xl font-bold text-gold-gradient">Master Every Subject with AI</h2>
+          <p class="text-xs sm:text-sm text-slate-400">Learnwell Latest, NCERT Latest, and R.S. Aggarwal Mathematics with AI Voice, instant results, and saved history.</p>
+        </div>
+
+        <!-- Board, Class, Language -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-5">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-gold-200 font-semibold mb-3 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold-400/20 text-gold-200 flex items-center justify-center text-[11px] font-bold">1</span>
+              <span id="labelSelectBoard">Select Board</span>
+            </p>
+            <div id="boardContainer" class="flex flex-wrap gap-2"></div>
+          </div>
+
+          <div class="pt-3 border-t border-gold-400/15">
+            <p class="text-xs uppercase tracking-[0.18em] text-gold-200 font-semibold mb-3 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold-400/20 text-gold-200 flex items-center justify-center text-[11px] font-bold">2</span>
+              <span id="labelSelectClass">Select Class</span>
+            </p>
+            <div id="classContainer" class="grid grid-cols-4 sm:grid-cols-7 gap-2"></div>
+          </div>
+
+          <div class="pt-3 border-t border-gold-400/15">
+            <p class="text-xs uppercase tracking-[0.18em] text-gold-200 font-semibold mb-3 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold-400/20 text-gold-200 flex items-center justify-center text-[11px] font-bold">🌐</span>
+              <span id="labelSelectLanguage">Select Language</span>
+            </p>
+            <div id="langContainer" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Publisher Filter Tabs & Book Covers -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <p class="text-xs uppercase tracking-[0.18em] text-gold-200 font-semibold flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold-400/20 text-gold-200 flex items-center justify-center text-[11px] font-bold">3</span>
+              <span id="labelSelectBook">Select Book</span>
+            </p>
+            <span id="contextSummaryTag" class="text-[11px] text-slate-400 font-medium">BSEB • Class 8 • English</span>
+          </div>
+
+          <div id="publisherFilterContainer" class="flex flex-wrap gap-2"></div>
+          <div id="bookContainer" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3 sm:gap-4"></div>
+        </div>
+
+        <!-- Level & Question Count -->
+        <div class="glass-card rounded-2xl p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-gold-200 font-semibold mb-3 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold-400/20 text-gold-200 flex items-center justify-center text-[11px] font-bold">4</span>
+              <span id="labelSelectLevel">Difficulty Level</span>
+            </p>
+            <div id="levelContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div>
+            <p class="text-xs uppercase tracking-[0.18em] text-gold-200 font-semibold mb-3 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-gold-400/20 text-gold-200 flex items-center justify-center text-[11px] font-bold">5</span>
+              <span id="labelQuestionCount">Question Count</span>
+            </p>
+            <div id="countContainer" class="grid grid-cols-3 gap-2"></div>
+          </div>
+        </div>
+
+        <!-- Start Actions -->
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
+          <button id="startQuizBtn" type="button" class="btn-gold px-10 py-3.5 rounded-xl font-serif font-bold tracking-wider text-sm sm:text-base uppercase w-full sm:w-auto">
+            Start Quiz 🚀
+          </button>
+          <button id="openAiFromHomeBtn" type="button" class="px-7 py-3.5 rounded-xl font-semibold text-sm border border-gold-400/40 bg-obsidian-800/90 text-gold-200 hover:border-gold-300 transition-all w-full sm:w-auto flex items-center justify-center gap-2">
+            <span>🤖</span> <span id="askAiHomeLabel">Ask RY AI Tutor</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- 2. QUIZ GAMEPLAY SCREEN -->
+      <section id="quizScreen" class="hidden animate-view max-w-3xl mx-auto space-y-5">
+        <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2.5">
+            <div>
+              <p id="quizBookBadge" class="text-[11px] uppercase tracking-[0.16em] text-gold-300 font-semibold">BSEB • Class 8 • Book</p>
+              <p id="quizCounterText" class="text-sm sm:text-base font-bold text-white mt-0.5">Question 1 of 5</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div id="liveScoreBadge" class="px-3 py-1.5 rounded-xl bg-obsidian-950/85 border border-emerald-500/35 text-xs font-bold text-emerald-300">
+                <span id="scoreWordLabel">Score</span>: <span id="liveScoreText">0</span>
+              </div>
+              <div class="px-3 py-1.5 rounded-xl bg-obsidian-950/85 border border-gold-400/35 text-xs font-mono font-bold text-gold-200 tabular-nums">
+                ⏱ <span id="timerText">20s</span>
+              </div>
+              <button id="exitQuizBtn" type="button" class="px-3 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-xs font-semibold text-rose-300 hover:bg-rose-500/25 transition-colors">
+                Exit
+              </button>
+            </div>
+          </div>
+
+          <div class="w-full h-2 bg-obsidian-950 rounded-full overflow-hidden border border-slate-800">
+            <div id="quizProgressBar" class="w-full h-full bg-gradient-to-r from-gold-500 via-gold-300 to-gold-100 rounded-full" style="transform: scaleX(0)"></div>
+          </div>
+        </div>
+
+        <!-- Unblock Audio Notice (shown only if speech fails/blocked) -->
+        <div id="audioUnblockBanner" class="hidden rounded-xl px-4 py-2.5 bg-amber-500/15 border border-amber-400/40 text-amber-200 text-xs flex items-center justify-between gap-3">
+          <span>Browser speech is locked or unavailable. Tap to retry AI Voice.</span>
+          <button id="retryAudioBtn" type="button" class="px-3 py-1 rounded-lg bg-amber-400 text-obsidian-950 font-bold flex-shrink-0">Enable Audio</button>
+        </div>
+
+        <div id="questionCard" class="glass-card rounded-2xl p-5 sm:p-7 space-y-5">
+          <div id="verdictBanner" class="hidden rounded-xl py-2.5 px-4 text-center font-serif font-bold tracking-wider text-base sm:text-lg animate-pop"></div>
+
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+            <h3 id="questionText" class="text-lg sm:text-2xl font-semibold text-slate-50 leading-snug flex-grow">Loading question...</h3>
+            <div class="flex items-center gap-2 self-start flex-shrink-0">
+              <div id="speakingIndicator" class="hidden items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-500/15 border border-emerald-400/40">
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+                <span class="wave-bar"></span>
+              </div>
+              <button id="readAloudBtn" type="button" class="btn-gold px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                <span>🔊</span>
+                <span id="readAloudBtnText">Read Question Aloud</span>
+              </button>
+            </div>
+          </div>
+
+          <div id="optionsList" class="grid grid-cols-1 gap-3"></div>
+
+          <div id="explanationBox" class="hidden rounded-xl p-4 border text-sm leading-relaxed space-y-3">
+            <p id="explanationText" class="text-slate-200"></p>
+            <div id="autoNextPanel" class="hidden space-y-1.5 pt-1">
+              <div class="flex items-center justify-between text-[11px] font-semibold text-gold-200">
+                <span id="autoNextLabel">Next question in 2.2s...</span>
+                <button id="pauseAutoNextBtn" type="button" class="text-slate-300 hover:text-gold-200 underline">Pause</button>
+              </div>
+              <div class="w-full h-1.5 bg-obsidian-950 rounded-full overflow-hidden">
+                <div id="autoNextProgressBar" class="w-full h-full bg-gradient-to-r from-emerald-400 to-gold-300 rounded-full" style="transform: scaleX(1);"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-gold-400/15">
+            <button id="askHintBtn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold border border-gold-400/30 bg-gold-400/10 text-gold-200 hover:bg-gold-400/20 transition-colors">
+              💡 AI Hint
+            </button>
+            <button id="nextQuestionBtn" type="button" class="hidden btn-gold px-7 py-2.5 rounded-xl text-sm font-bold">
+              Next Question →
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. RESULTS SCREEN -->
+      <section id="resultsScreen" class="hidden animate-view max-w-3xl mx-auto space-y-6">
+        <div class="glass-card rounded-2xl p-6 sm:p-8 text-center space-y-5">
+          <div id="resultIcon" class="w-20 h-20 rounded-full border-2 border-gold-400 bg-gold-400/10 text-4xl flex items-center justify-center mx-auto shadow-[0_0_24px_rgba(212,175,55,0.28)]">🏆</div>
+          <div class="space-y-1">
+            <p id="resultTierLabel" class="text-xs uppercase tracking-[0.22em] text-gold-300 font-bold">Champion</p>
+            <h2 id="resultHeading" class="font-serif text-2xl sm:text-4xl font-bold text-gold-gradient">Well Done!</h2>
+            <p id="resultSummaryMeta" class="text-xs sm:text-sm text-slate-400">Board • Class • Book • Level</p>
+            <p class="text-xs text-emerald-400 font-medium pt-1">✓ Attempt automatically saved to My Records</p>
+          </div>
+
+          <div class="grid grid-cols-3 gap-3 max-w-md mx-auto">
+            <div class="bg-obsidian-950/80 border border-gold-400/20 rounded-xl p-3 sm:p-4">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Score</p>
+              <p id="resultScoreText" class="text-xl sm:text-2xl font-bold text-gold-200 mt-1">0/0</p>
+            </div>
+            <div class="bg-obsidian-950/80 border border-gold-400/20 rounded-xl p-3 sm:p-4">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Accuracy</p>
+              <p id="resultAccuracyText" class="text-xl sm:text-2xl font-bold text-emerald-400 mt-1">0%</p>
+            </div>
+            <div class="bg-obsidian-950/80 border border-gold-400/20 rounded-xl p-3 sm:p-4">
+              <p class="text-[11px] uppercase tracking-wider text-slate-400">Time</p>
+              <p id="resultTimeText" class="text-xl sm:text-2xl font-bold text-slate-100 mt-1">0s</p>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+            <button id="playAgainBtn" type="button" class="btn-gold px-8 py-3 rounded-xl font-bold text-sm w-full sm:w-auto">Play Again</button>
+            <button id="resultHomeBtn" type="button" class="px-8 py-3 rounded-xl font-semibold text-sm border border-gold-400/35 bg-obsidian-800 text-gold-200 hover:bg-obsidian-700 transition-colors w-full sm:w-auto">Home</button>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-2xl p-5 sm:p-7 space-y-4">
+          <h3 class="font-serif text-lg sm:text-xl font-bold text-gold-gradient border-b border-gold-400/20 pb-3">Full Answer Review</h3>
+          <div id="reviewContainer" class="space-y-3"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="border-t border-gold-400/15 py-4 text-center text-xs text-slate-500">
+      &copy; 2027 <span class="text-gold-300/80 font-medium">Ranjeet Yadav Quiz Hub</span> • Powered by RY AI Tutor
+    </footer>
+  </div>
+
+  <!-- ==================== AUTH MODAL ==================== -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-md p-6 space-y-5 relative animate-view">
+      <button id="closeAuthBtn" type="button" class="absolute top-4 right-4 text-slate-400 hover:text-gold-300 text-2xl leading-none">&times;</button>
+
+      <div class="text-center space-y-1">
+        <h3 class="font-serif text-xl sm:text-2xl font-bold text-gold-gradient">Student Account</h3>
+        <p class="text-xs text-slate-400">Sign in or create an account to save your quiz history</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-obsidian-950 border border-gold-400/20">
+        <button id="tabSignIn" type="button" class="py-2 rounded-lg text-xs font-bold bg-gold-400/20 text-gold-200 border border-gold-400/40">Sign In</button>
+        <button id="tabSignUp" type="button" class="py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200">Sign Up</button>
+      </div>
+
+      <form id="authForm" class="space-y-3.5">
+        <div id="authNameField" class="hidden">
+          <label class="block text-xs font-medium text-gold-200 mb-1">Full Name</label>
+          <input id="authNameInput" type="text" placeholder="e.g. Ranjeet Yadav" class="w-full rounded-xl bg-obsidian-950 border border-gold-400/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gold-200 mb-1">Email or Username</label>
+          <input id="authEmailInput" type="text" required placeholder="student@example.com" class="w-full rounded-xl bg-obsidian-950 border border-gold-400/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-300" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-gold-200 mb-1">Password</label>
+          <input id="authPasswordInput" type="password" required placeholder="••••••••" class="w-full rounded-xl bg-obsidian-950 border border-gold-400/25 px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-gold-300" />
+        </div>
+        <p id="authErrorText" class="hidden text-xs text-rose-400 font-medium"></p>
+        <button id="authSubmitBtn" type="submit" class="btn-gold w-full py-2.5 rounded-xl font-bold text-sm">Sign In</button>
+      </form>
+
+      <div class="pt-3 border-t border-gold-400/15 flex flex-col gap-2">
+        <button id="quickGuestBtn" type="button" class="w-full py-2 rounded-xl text-xs font-semibold border border-gold-400/35 bg-obsidian-800 text-gold-200 hover:bg-obsidian-700 transition-colors">
+          ⚡ Continue as Guest / Quick Demo
+        </button>
+        <button id="logoutBtn" type="button" class="hidden w-full py-2 rounded-xl text-xs font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 transition-colors">
+          Log Out
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== RECORDS MODAL ==================== -->
+  <div id="recordsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-4xl max-h-[85vh] flex flex-col p-5 sm:p-7 space-y-4 relative animate-view">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-gold-400/20 pb-3">
+        <div>
+          <h3 class="font-serif text-xl sm:text-2xl font-bold text-gold-gradient">My Quiz Records</h3>
+          <p id="recordsOwnerText" class="text-xs text-slate-400 mt-0.5">Saved locally in your browser</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="clearRecordsBtn" type="button" class="px-3 py-1.5 rounded-lg text-xs font-semibold border border-rose-500/40 bg-rose-500/10 text-rose-300 hover:bg-rose-500/20 transition-colors">Clear History</button>
+          <button id="closeRecordsBtn" type="button" class="text-slate-400 hover:text-gold-300 text-2xl leading-none px-1">&times;</button>
+        </div>
+      </div>
+
+      <div class="overflow-x-auto overflow-y-auto flex-grow">
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="border-b border-gold-400/20 text-gold-200 uppercase text-[11px] tracking-wider">
+              <th class="py-2.5 px-2">Date</th>
+              <th class="py-2.5 px-2">Board</th>
+              <th class="py-2.5 px-2">Class</th>
+              <th class="py-2.5 px-2">Book</th>
+              <th class="py-2.5 px-2">Level</th>
+              <th class="py-2.5 px-2">Score</th>
+              <th class="py-2.5 px-2 text-right">Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="recordsTableBody" class="divide-y divide-slate-800/80 text-slate-200"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== FLOATING RY AI TUTOR DRAWER ==================== -->
+  <button id="aiFabBtn" type="button" class="ai-fab-pulse fixed bottom-5 right-5 z-30 btn-gold px-4 py-3 rounded-full font-bold text-xs sm:text-sm flex items-center gap-2 shadow-2xl">
+    <span class="text-base">🤖</span>
+    <span>RY AI Tutor</span>
+  </button>
+
+  <aside id="aiDrawer" class="hidden fixed bottom-0 right-0 sm:bottom-5 sm:right-5 z-40 w-full sm:w-96 h-[76vh] sm:h-[520px] glass-card sm:rounded-2xl rounded-t-2xl flex flex-col overflow-hidden border border-gold-400/35 shadow-2xl">
+    <div class="px-4 py-3 bg-obsidian-950/90 border-b border-gold-400/25 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <span class="w-8 h-8 rounded-full bg-gold-400/20 border border-gold-300 flex items-center justify-center text-sm">🤖</span>
+        <div>
+          <h4 class="font-serif text-sm font-bold text-gold-gradient leading-tight">RY AI Tutor</h4>
+          <p class="text-[10px] text-emerald-400 flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Online • Multi-Language
+          </p>
+        </div>
+      </div>
+      <button id="closeAiDrawerBtn" type="button" class="text-slate-400 hover:text-gold-300 text-2xl leading-none px-1">&times;</button>
+    </div>
+
+    <div class="px-3 py-2 bg-obsidian-900/70 border-b border-gold-400/15 flex flex-wrap gap-1.5">
+      <button id="aiExplainBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-gold-400/15 text-gold-200 border border-gold-400/30 hover:bg-gold-400/25">Explain Question</button>
+      <button id="aiHintQuickBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-gold-400/15 text-gold-200 border border-gold-400/30 hover:bg-gold-400/25">Hint</button>
+      <button id="aiPracticeBtn" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/25">Practice MCQ</button>
+    </div>
+
+    <div id="aiMessagesList" class="flex-grow overflow-y-auto p-4 space-y-3 text-xs sm:text-sm">
+      <div class="rounded-xl p-3 bg-obsidian-950/80 border border-gold-400/20 text-slate-200">
+        Namaste! I am <span class="text-gold-300 font-semibold">RY AI Tutor</span>. Ask for a hint, explanation, or a quick practice question.
+      </div>
+    </div>
+
+    <form id="aiChatForm" class="p-3 bg-obsidian-950/90 border-t border-gold-400/25 flex items-center gap-2">
+      <input id="aiChatInput" type="text" placeholder="Ask in your selected language..." class="flex-grow rounded-xl bg-obsidian-800 border border-gold-400/25 px-3 py-2 text-xs sm:text-sm text-white focus:outline-none focus:border-gold-300" />
+      <button type="submit" class="btn-gold px-4 py-2 rounded-xl font-bold text-xs sm:text-sm flex-shrink-0">Send</button>
+    </form>
+  </aside>
+
+  <!-- ==================== VANILLA JS ENGINE ==================== -->
+  <script>
+    (function () {
+      'use strict';
+
+      /* 1. DATA & TRANSLATIONS */
+      const BOARDS = ['BSEB', 'CBSE', 'ICSE', 'UP Board', 'NCERT'];
+      const CLASSES = ['Class 6', 'Class 7', 'Class 8', 'Class 9', 'Class 10', 'Class 11', 'Class 12'];
+      const LEVELS = ['Mixed', 'Easy', 'Medium', 'Hard'];
+      const COUNTS = [5, 10, 15, 20, 30, 50];
+
+      const LANGUAGES = [
+        { code: 'en', name: 'English', native: 'English', voiceLang: 'en-IN', correctVoice: 'Correct!', wrongVoice: 'Wrong!' },
+        { code: 'hi', name: 'Hindi', native: 'हिन्दी', voiceLang: 'hi-IN', correctVoice: 'सही जवाब!', wrongVoice: 'गलत जवाब!' },
+        { code: 'mai', name: 'Maithili', native: 'मैथिली', voiceLang: 'hi-IN', correctVoice: 'सही उत्तर!', wrongVoice: 'गलत उत्तर!' },
+        { code: 'mr', name: 'Marathi', native: 'मराठी', voiceLang: 'mr-IN', correctVoice: 'बरोबर उत्तर!', wrongVoice: 'चुकीचे उत्तर!' },
+        { code: 'gu', name: 'Gujarati', native: 'ગુજરાતી', voiceLang: 'gu-IN', correctVoice: 'સાચો જવાબ!', wrongVoice: 'ખોટો જવાબ!' },
+      ];
+
+      const I18N = {
+        en: {
+          selectBoard: 'Select Board', selectClass: 'Select Class', selectLanguage: 'Select Language',
+          selectBook: 'Select Book', selectLevel: 'Difficulty Level', questionCount: 'Question Count',
+          startQuiz: 'Start Quiz 🚀', askAi: 'Ask RY AI Tutor', myRecords: 'My Records', login: 'Login / Sign In',
+          readAloud: 'Read Question Aloud', nextQuestion: 'Next Question →', viewResults: 'View Results →',
+          score: 'Score', correct: 'Correct! ✓', wrong: 'Wrong! ✗', timeout: "Time's Up! Wrong! ✗",
+          autoNextOn: 'Auto-Next: ON', autoNextOff: 'Auto-Next: OFF', voiceOn: 'AI Voice: ON', voiceOff: 'AI Voice: OFF',
+        },
+        hi: {
+          selectBoard: 'बोर्ड चुनें', selectClass: 'कक्षा चुनें', selectLanguage: 'भाषा चुनें',
+          selectBook: 'किताब चुनें', selectLevel: 'कठिनाई स्तर', questionCount: 'प्रश्नों की संख्या',
+          startQuiz: 'क्विज़ शुरू करें 🚀', askAi: 'RY AI ट्यूटर से पूछें', myRecords: 'मेरा रिकॉर्ड', login: 'लॉगिन / साइन इन',
+          readAloud: 'प्रश्न बोलकर सुनें', nextQuestion: 'अगला प्रश्न →', viewResults: 'परिणाम देखें →',
+          score: 'अंक', correct: 'सही जवाब! ✓', wrong: 'गलत जवाब! ✗', timeout: 'समय समाप्त! गलत! ✗',
+          autoNextOn: 'ऑटो-नेक्स्ट: चालू', autoNextOff: 'ऑटो-नेक्स्ट: बंद', voiceOn: 'AI आवाज़: चालू', voiceOff: 'AI आवाज़: बंद',
+        },
+        mai: {
+          selectBoard: 'बोर्ड चुनू', selectClass: 'वर्ग चुनू', selectLanguage: 'भाषा चुनू',
+          selectBook: 'पोथी चुनू', selectLevel: 'कठिनाई स्तर', questionCount: 'प्रश्न संख्या',
+          startQuiz: 'क्विज़ शुरू करू 🚀', askAi: 'RY AI ट्यूटर सँ पुछू', myRecords: 'हमर रिकॉर्ड', login: 'लॉगिन / साइन इन',
+          readAloud: 'प्रश्न पढ़ि कए सुनू', nextQuestion: 'अगिला प्रश्न →', viewResults: 'परिणाम देखू →',
+          score: 'अंक', correct: 'सही उत्तर! ✓', wrong: 'गलत उत्तर! ✗', timeout: 'समय समाप्त! गलत! ✗',
+          autoNextOn: 'ऑटो-नेक्स्ट: चालू', autoNextOff: 'ऑटो-नेक्स्ट: बंद', voiceOn: 'AI आवाज: चालू', voiceOff: 'AI आवाज: बंद',
+        },
+        mr: {
+          selectBoard: 'बोर्ड निवडा', selectClass: 'इयत्ता निवडा', selectLanguage: 'भाषा निवडा',
+          selectBook: 'पुस्तक निवडा', selectLevel: 'काठिण्य पातळी', questionCount: 'प्रश्नांची संख्या',
+          startQuiz: 'क्विझ सुरू करा 🚀', askAi: 'RY AI ट्यूटरला विचारा', myRecords: 'माझे रेकॉर्ड', login: 'लॉगिन / साइन इन',
+          readAloud: 'प्रश्न मोठ्याने वाचा', nextQuestion: 'पुढील प्रश्न →', viewResults: 'निकाल पहा →',
+          score: 'गुण', correct: 'बरोबर उत्तर! ✓', wrong: 'चुकीचे उत्तर! ✗', timeout: 'वेळ संपली! चुकीचे! ✗',
+          autoNextOn: 'ऑटो-नेक्स्ट: सुरू', autoNextOff: 'ऑटो-नेक्स्ट: बंद', voiceOn: 'AI आवाज: सुरू', voiceOff: 'AI आवाज: बंद',
+        },
+        gu: {
+          selectBoard: 'બોર્ડ પસંદ કરો', selectClass: 'ધોરણ પસંદ કરો', selectLanguage: 'ભાષા પસંદ કરો',
+          selectBook: 'પુસ્તક પસંદ કરો', selectLevel: 'મુશ્કેલી સ્તર', questionCount: 'પ્રશ્નોની સંખ્યા',
+          startQuiz: 'ક્વિઝ શરૂ કરો 🚀', askAi: 'RY AI ટ્યુટરને પૂછો', myRecords: 'મારા રેકોર્ડ', login: 'લૉગિન / સાઇન ઇન',
+          readAloud: 'પ્રશ્ન મોટેથી વાંચો', nextQuestion: 'આગળનો પ્રશ્ન →', viewResults: 'પરિણામ જુઓ →',
+          score: 'ગુણ', correct: 'સાચો જવાબ! ✓', wrong: 'ખોટો જવાબ! ✗', timeout: 'સમય સમાપ્ત! ખોટો! ✗',
+          autoNextOn: 'ઓટો-નેક્સ્ટ: ચાલુ', autoNextOff: 'ઓટો-નેક્સ્ટ: બંધ', voiceOn: 'AI અવાજ: ચાલુ', voiceOff: 'AI અવાજ: બંધ',
+        },
+      };
+
+      const PUBLISHER_FILTERS = [
+        { id: 'all', label: 'All Books' },
+        { id: 'learnwell', label: 'Learnwell Latest' },
+        { id: 'ncert', label: 'NCERT Latest' },
+        { id: 'rs', label: 'R.S. Aggarwal' },
+      ];
+
+      const BOOKS = [
+        /* R.S. Aggarwal Mathematics */
+        { id: 'rs_p1', publisher: 'rs', title: 'R.S. Aggarwal Math', sub: 'Part 1 • Arithmetic & Algebra', badge: 'R.S. Aggarwal', grad: 'from-emerald-950 via-teal-900 to-slate-950', accent: '#f5d77f', icon: 'P1 ∑' },
+        { id: 'rs_p2', publisher: 'rs', title: 'R.S. Aggarwal Math', sub: 'Part 2 • Geometry & Mensuration', badge: 'R.S. Aggarwal', grad: 'from-blue-950 via-indigo-900 to-slate-950', accent: '#60a5fa', icon: 'P2 ∠' },
+        /* NCERT Latest Edition */
+        { id: 'ncert_math', publisher: 'ncert', title: 'Ganita Prakash', sub: 'Mathematics', badge: 'NCERT Latest', grad: 'from-blue-900 via-indigo-950 to-slate-950', accent: '#60a5fa', icon: '∑ π' },
+        { id: 'ncert_sci', publisher: 'ncert', title: 'Curiosity', sub: 'Science', badge: 'NCERT Latest', grad: 'from-emerald-900 via-teal-950 to-slate-950', accent: '#34d399', icon: '⚛' },
+        { id: 'ncert_sst', publisher: 'ncert', title: 'Exploring Society', sub: 'India & Beyond', badge: 'NCERT Latest', grad: 'from-amber-900 via-orange-950 to-slate-950', accent: '#fbbf24', icon: '🌍' },
+        { id: 'ncert_eng', publisher: 'ncert', title: 'Poorvi', sub: 'English Reader', badge: 'NCERT Latest', grad: 'from-purple-900 via-fuchsia-950 to-slate-950', accent: '#c084fc', icon: 'Aa' },
+        { id: 'ncert_hin', publisher: 'ncert', title: 'Malhar', sub: 'Hindi Literature', badge: 'NCERT Latest', grad: 'from-rose-900 via-red-950 to-slate-950', accent: '#fb7185', icon: 'अ आ' },
+        { id: 'ncert_san', publisher: 'ncert', title: 'Deepakam', sub: 'Sanskritam', badge: 'NCERT Latest', grad: 'from-orange-900 via-amber-950 to-slate-950', accent: '#fdba74', icon: 'ॐ' },
+        { id: 'ncert_voc', publisher: 'ncert', title: 'Kaushal Bodh', sub: 'Vocational Ed.', badge: 'NCERT Latest', grad: 'from-slate-800 via-zinc-900 to-slate-950', accent: '#f5d77f', icon: '🛠' },
+        { id: 'ncert_art', publisher: 'ncert', title: 'Kriti', sub: 'Arts Education', badge: 'NCERT Latest', grad: 'from-pink-900 via-rose-950 to-slate-950', accent: '#f472b6', icon: '🎨' },
+        { id: 'ncert_pe', publisher: 'ncert', title: 'Khel Yatra', sub: 'Physical Ed.', badge: 'NCERT Latest', grad: 'from-lime-900 via-emerald-950 to-slate-950', accent: '#bef264', icon: '🏅' },
+        /* Learnwell Latest Edition (Classes 6-12) */
+        { id: 'lw_math', publisher: 'learnwell', title: 'Learnwell Math', sub: 'Mathematics', badge: 'Learnwell Latest', grad: 'from-sky-900 via-blue-950 to-slate-950', accent: '#7dd3fc', icon: '∫ x' },
+        { id: 'lw_sci', publisher: 'learnwell', title: 'Learnwell Science', sub: 'General Science', badge: 'Learnwell Latest', grad: 'from-teal-900 via-emerald-950 to-slate-950', accent: '#5eead4', icon: '🔬' },
+        { id: 'lw_sst', publisher: 'learnwell', title: 'Learnwell SST', sub: 'Social Science', badge: 'Learnwell Latest', grad: 'from-amber-900 via-yellow-950 to-slate-950', accent: '#fde047', icon: '🏛' },
+        { id: 'lw_eng', publisher: 'learnwell', title: 'Learnwell English', sub: 'Grammar & Reader', badge: 'Learnwell Latest', grad: 'from-violet-900 via-purple-950 to-slate-950', accent: '#c4b5fd', icon: '📖' },
+        { id: 'lw_hin', publisher: 'learnwell', title: 'Learnwell Hindi', sub: 'Hindi Grammar', badge: 'Learnwell Latest', grad: 'from-red-900 via-rose-950 to-slate-950', accent: '#fda4af', icon: 'हिं' },
+        { id: 'lw_san', publisher: 'learnwell', title: 'Learnwell Sanskrit', sub: 'Sanskritam', badge: 'Learnwell Latest', grad: 'from-orange-900 via-amber-950 to-slate-950', accent: '#fdba74', icon: 'संस्' },
+        { id: 'lw_cs', publisher: 'learnwell', title: 'Learnwell Computer', sub: 'Computer Science', badge: 'Learnwell Latest', grad: 'from-cyan-900 via-slate-900 to-slate-950', accent: '#67e8f9', icon: '💻' },
+        { id: 'lw_gk', publisher: 'learnwell', title: 'Learnwell GK', sub: 'General Knowledge', badge: 'Learnwell Latest', grad: 'from-indigo-900 via-blue-950 to-slate-950', accent: '#a5b4fc', icon: '🌟' },
+        { id: 'lw_phy', publisher: 'learnwell', title: 'Learnwell Physics', sub: 'Mechanics & Optics', badge: 'Learnwell Latest', grad: 'from-slate-800 via-blue-950 to-slate-950', accent: '#93c5fd', icon: '⚡' },
+        { id: 'lw_chem', publisher: 'learnwell', title: 'Learnwell Chemistry', sub: 'Matter & Reactions', badge: 'Learnwell Latest', grad: 'from-emerald-900 via-green-950 to-slate-950', accent: '#6ee7b7', icon: '🧪' },
+        { id: 'lw_bio', publisher: 'learnwell', title: 'Learnwell Biology', sub: 'Life Sciences', badge: 'Learnwell Latest', grad: 'from-lime-900 via-teal-950 to-slate-950', accent: '#a3e635', icon: '🧬' },
+      ];
+
+      const QUESTION_BANK = {
+        rs_p1: [
+          { level: 'Easy', q: 'What is the additive inverse of -18?', options: ['-18', '18', '0', '1/18'], answer: 1, exp: 'Additive inverse of -a is +a, so for -18 it is 18.' },
+          { level: 'Medium', q: 'If 20% of a number is 45, what is the number?', options: ['180', '200', '225', '250'], answer: 2, exp: '0.20 * x = 45 implies x = 225.' },
+          { level: 'Hard', q: 'If a + b = 10 and ab = 21, find a^2 + b^2.', options: ['58', '62', '79', '100'], answer: 0, exp: '(a+b)^2 - 2ab = 100 - 42 = 58.' },
+        ],
+        rs_p2: [
+          { level: 'Easy', q: 'Sum of interior angles of a quadrilateral is:', options: ['180°', '270°', '360°', '540°'], answer: 2, exp: '(n-2)*180° = (4-2)*180° = 360°.' },
+          { level: 'Medium', q: 'In a right triangle with legs 6 cm and 8 cm, hypotenuse is:', options: ['9 cm', '10 cm', '12 cm', '14 cm'], answer: 1, exp: 'sqrt(6^2 + 8^2) = 10 cm.' },
+          { level: 'Hard', q: 'Value of sin 30° + cos 60° is:', options: ['0', '1/2', '1', 'sqrt(3)'], answer: 2, exp: '1/2 + 1/2 = 1.' },
+        ],
+        ncert_math: [
+          { level: 'Easy', q: 'What is the square root of 144?', options: ['11', '12', '13', '14'], answer: 1, exp: '12 * 12 = 144.' },
+          { level: 'Medium', q: 'Solve for x: 3x - 7 = 20', options: ['7', '8', '9', '10'], answer: 2, exp: '3x = 27 implies x = 9.' },
+          { level: 'Hard', q: 'LCM of 12, 18, and 24 is:', options: ['48', '60', '72', '96'], answer: 2, exp: '2^3 * 3^2 = 72.' },
+        ],
+        ncert_sci: [
+          { level: 'Easy', q: 'Which planet is known as the Red Planet?', options: ['Venus', 'Mars', 'Jupiter', 'Mercury'], answer: 1, exp: 'Iron oxide gives Mars its reddish color.' },
+          { level: 'Medium', q: 'Which organelle is the powerhouse of the cell?', options: ['Nucleus', 'Ribosome', 'Mitochondria', 'Vacuole'], answer: 2, exp: 'Mitochondria generate ATP energy.' },
+          { level: 'Hard', q: 'Which metal is liquid at room temperature?', options: ['Sodium', 'Mercury', 'Iron', 'Zinc'], answer: 1, exp: 'Mercury (Hg) is liquid at room temperature.' },
+        ],
+        ncert_sst: [
+          { level: 'Easy', q: 'Who chaired the Drafting Committee of the Indian Constitution?', options: ['M. Gandhi', 'J. Nehru', 'Dr. B.R. Ambedkar', 'Sardar Patel'], answer: 2, exp: 'Dr. B.R. Ambedkar chaired the Drafting Committee.' },
+          { level: 'Medium', q: 'Which is the largest Indian state by area?', options: ['Maharashtra', 'MP', 'Rajasthan', 'Bihar'], answer: 2, exp: 'Rajasthan is the largest state by area.' },
+          { level: 'Hard', q: 'Ancient Nalanda University is located in:', options: ['UP', 'Bihar', 'Odisha', 'MP'], answer: 1, exp: 'Nalanda is in Bihar, India.' },
+        ],
+        ncert_eng: [
+          { level: 'Easy', q: 'Choose the synonym of "Happy":', options: ['Sad', 'Joyful', 'Angry', 'Tired'], answer: 1, exp: 'Joyful means feeling great happiness.' },
+          { level: 'Medium', q: 'Fill in: She ___ to school daily.', options: ['go', 'goes', 'going', 'gone'], answer: 1, exp: 'Third-person singular uses "goes".' },
+          { level: 'Hard', q: 'One who loves books is a:', options: ['Bibliophile', 'Optimist', 'Pessimist', 'Botanist'], answer: 0, exp: 'Biblio (book) + phile (lover).' },
+        ],
+        ncert_hin: [
+          { level: 'Easy', q: '"सूर्य" का पर्यायवाची शब्द कौन सा है?', options: ['चंद्रमा', 'दिनकर', 'बादल', 'तारा'], answer: 1, exp: 'दिनकर, भास्कर, रवि सूर्य के पर्यायवाची हैं।' },
+          { level: 'Medium', q: '"विद्यालय" का संधि-विच्छेद है:', options: ['विद्या + आलय', 'विद + आलय', 'विद्या + लय', 'विद्य + आलय'], answer: 0, exp: 'दीर्घ स्वर संधि: विद्या + आलय।' },
+          { level: 'Hard', q: 'हिंदी दिवस प्रतिवर्ष कब मनाया जाता है?', options: ['14 सितंबर', '15 अगस्त', '26 जनवरी', '2 अक्टूबर'], answer: 0, exp: '14 सितंबर को हिंदी दिवस मनाया जाता है।' },
+        ],
+        ncert_san: [
+          { level: 'Easy', q: 'संस्कृत में कितने वचन होते हैं?', options: ['दो', 'तीन', 'चार', 'पाँच'], answer: 1, exp: 'एकवचन, द्विवचन और बहुवचन।' },
+          { level: 'Medium', q: '"सत्यमेव जयते" किस ग्रंथ से लिया गया है?', options: ['रामायण', 'मुंडकोपनिषद', 'महाभारत', 'गीता'], answer: 1, exp: 'यह मुंडकोपनिषद से लिया गया है।' },
+          { level: 'Hard', q: '"अष्टाध्यायी" के रचयिता कौन हैं?', options: ['पतंजलि', 'पाणिनि', 'कालिदास', 'भास'], answer: 1, exp: 'महर्षि पाणिनि ने अष्टाध्यायी लिखी।' },
+        ],
+        ncert_voc: [
+          { level: 'Easy', q: 'Best kitchen waste for compost is:', options: ['Plastic', 'Vegetable peels', 'Glass', 'Metal'], answer: 1, exp: 'Biodegradable peels form compost.' },
+          { level: 'Medium', q: 'Main benefit of rainwater harvesting:', options: ['Traffic', 'Recharges groundwater', 'Pollution', 'Noise'], answer: 1, exp: 'It conserves water and raises water tables.' },
+          { level: 'Hard', q: 'After testing a prototype, record:', options: ['Only title', 'Observations & fixes', 'Address', 'Nothing'], answer: 1, exp: 'Iterative testing improves prototypes.' },
+        ],
+        ncert_art: [
+          { level: 'Easy', q: 'Primary colours in visual art are:', options: ['Red, Blue, Yellow', 'Green, Orange, Purple', 'Black, White, Grey', 'Pink, Brown, Gold'], answer: 0, exp: 'Red, Blue, and Yellow are primary colours.' },
+          { level: 'Medium', q: 'Madhubani painting originates from:', options: ['Gujarat', 'Bihar', 'Kerala', 'Punjab'], answer: 1, exp: 'Madhubani folk art is from Bihar.' },
+          { level: 'Hard', q: 'Number of basic swaras in a Saptak:', options: ['5', '6', '7', '12'], answer: 2, exp: 'Sa, Re, Ga, Ma, Pa, Dha, Ni are 7 swaras.' },
+        ],
+        ncert_pe: [
+          { level: 'Easy', q: 'Which game uses breath control and agility?', options: ['Ludo', 'Kabaddi', 'Carrom', 'Chess'], answer: 1, exp: 'Kabaddi builds stamina and breath control.' },
+          { level: 'Medium', q: 'Tree Pose in yoga is called:', options: ['Vrikshasana', 'Shavasana', 'Bhujangasana', 'Tadasana'], answer: 0, exp: 'Vrikshasana improves balance.' },
+          { level: 'Hard', q: 'Chasing players on field in Kho-Kho:', options: ['7', '9', '11', '6'], answer: 1, exp: '9 chasing players take the field.' },
+        ],
+      };
+
+      // Reuse clean fallback banks for Learnwell books
+      ['lw_math', 'lw_sci', 'lw_sst', 'lw_eng', 'lw_hin', 'lw_san', 'lw_cs', 'lw_gk', 'lw_phy', 'lw_chem', 'lw_bio'].forEach((id) => {
+        const map = {
+          lw_math: 'ncert_math', lw_sci: 'ncert_sci', lw_sst: 'ncert_sst', lw_eng: 'ncert_eng',
+          lw_hin: 'ncert_hin', lw_san: 'ncert_san', lw_phy: 'ncert_sci', lw_chem: 'ncert_sci', lw_bio: 'ncert_sci',
+        };
+        if (map[id]) {
+          QUESTION_BANK[id] = QUESTION_BANK[map[id]];
+        } else if (id === 'lw_cs') {
+          QUESTION_BANK[id] = [
+            { level: 'Easy', q: 'Which unit is the brain of a computer?', options: ['Monitor', 'CPU', 'Mouse', 'Printer'], answer: 1, exp: 'CPU executes instructions.' },
+            { level: 'Medium', q: 'HTML stands for:', options: ['Hyper Text Markup Language', 'High Tech Machine Language', 'Home Tool Link', 'None'], answer: 0, exp: 'HTML structures web pages.' },
+            { level: 'Hard', q: 'Binary number system uses digits:', options: ['0-9', '0 and 1', '1-8', '0-7'], answer: 1, exp: 'Binary is base-2 (0 and 1).' },
+          ];
+        } else {
+          QUESTION_BANK[id] = [
+            { level: 'Easy', q: 'Largest ocean on Earth is:', options: ['Indian', 'Atlantic', 'Pacific', 'Arctic'], answer: 2, exp: 'The Pacific Ocean is the largest.' },
+            { level: 'Medium', q: 'Who invented the telephone?', options: ['Edison', 'Bell', 'Tesla', 'Newton'], answer: 1, exp: 'Alexander Graham Bell.' },
+            { level: 'Hard', q: 'Land of the Rising Sun refers to:', options: ['China', 'Japan', 'Korea', 'Nepal'], answer: 1, exp: 'Japan is known as the Land of the Rising Sun.' },
+          ];
+        }
+      });
+      window.QUESTION_BANK = QUESTION_BANK;
+
+      /* 2. STATE */
+      const state = {
+        board: BOARDS[0],
+        cls: 'Class 8',
+        lang: localStorage.getItem('ry_hub_lang') || 'en',
+        publisherFilter: 'all',
+        book: 'lw_math',
+        level: 'Mixed',
+        count: 5,
+        voiceEnabled: true,
+        autoNextEnabled: true,
+        user: null,
+        authMode: 'signin',
+        questions: [],
+        currentIndex: 0,
+        score: 0,
+        timeLeft: 20,
+        totalTimeSpent: 0,
+        qStartTime: 0,
+        timerId: null,
+        autoNextTimerId: null,
+        answered: false,
+        answers: [],
+      };
+
+      const getLangObj = () => LANGUAGES.find((l) => l.code === state.lang) || LANGUAGES[0];
+      const getT = () => I18N[state.lang] || I18N.en;
+
+      /* 3. CANVAS PARTICLES & CONFETTI */
+      function initBackgroundCanvas() {
+        const canvas = document.getElementById('bgCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const particles = [];
+
+        function resize() {
+          canvas.width = window.innerWidth;
+          canvas.height = window.innerHeight;
+        }
+        resize();
+        window.addEventListener('resize', resize);
+
+        for (let i = 0; i < 36; i++) {
+          particles.push({
+            x: Math.random() * canvas.width,
+            y: Math.random() * canvas.height,
+            r: Math.random() * 1.8 + 0.5,
+            vx: reduced ? 0 : (Math.random() - 0.5) * 0.35,
+            vy: reduced ? 0 : (Math.random() - 0.5) * 0.35,
+            a: Math.random() * 0.45 + 0.15,
+          });
+        }
+
+        function animate() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x = (p.x + p.vx + canvas.width) % canvas.width;
+            p.y = (p.y + p.vy + canvas.height) % canvas.height;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+            ctx.fillStyle = `rgba(212, 175, 55, ${p.a})`;
+            ctx.fill();
+          }
+          if (!reduced) requestAnimationFrame(animate);
+        }
+        animate();
+      }
+
+      function launchConfetti() {
+        const canvas = document.getElementById('confettiCanvas');
+        if (!canvas) return;
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+        const colors = ['#d4af37', '#f5d77f', '#34d399', '#60a5fa', '#ffffff'];
+        const pieces = Array.from({ length: 48 }, () => ({
+          x: canvas.width / 2,
+          y: canvas.height * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.85) * 14,
+          size: Math.random() * 6 + 4,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          life: 1,
+        }));
+
+        function tick() {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          let alive = false;
+          for (let i = 0; i < pieces.length; i++) {
+            const p = pieces[i];
+            if (p.life <= 0) continue;
+            alive = true;
+            p.x += p.vx;
+            p.y += p.vy;
+            p.vy += 0.35;
+            p.life -= 0.025;
+            ctx.globalAlpha = Math.max(0, p.life);
+            ctx.fillStyle = p.color;
+            ctx.fillRect(p.x, p.y, p.size, p.size);
+          }
+          ctx.globalAlpha = 1;
+          if (alive) requestAnimationFrame(tick);
+          else ctx.clearRect(0, 0, canvas.width, canvas.height);
+        }
+        tick();
+      }
+
+      /* 4. AUDIO & SPEECH SYNTHESIS */
+      let audioCtx = null;
+      let availableVoices = [];
+
+      function unlockAudio() {
+        try {
+          if (!audioCtx && (window.AudioContext || window.webkitAudioContext)) {
+            audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          }
+          if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        } catch (e) {}
+      }
+
+      function playSound(type) {
+        if (!state.voiceEnabled) return;
+        unlockAudio();
+        if (!audioCtx) return;
+        try {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          const now = audioCtx.currentTime;
+          if (type === 'correct') {
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.exponentialRampToValueAtTime(783.99, now + 0.14);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+            osc.start(now);
+            osc.stop(now + 0.28);
+          } else {
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(200, now);
+            osc.frequency.exponentialRampToValueAtTime(135, now + 0.22);
+            gain.gain.setValueAtTime(0.15, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+            osc.start(now);
+            osc.stop(now + 0.25);
+          }
+        } catch (e) {}
+      }
+
+      function loadVoices() {
+        if (!('speechSynthesis' in window)) return;
+        try { availableVoices = window.speechSynthesis.getVoices() || []; } catch (e) { availableVoices = []; }
+      }
+
+      if ('speechSynthesis' in window) {
+        loadVoices();
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+      }
+
+      function setSpeakingUI(active) {
+        const el = document.getElementById('speakingIndicator');
+        if (!el) return;
+        el.classList.toggle('hidden', !active);
+        el.classList.toggle('flex', active);
+      }
+
+      function stopSpeaking() {
+        if ('speechSynthesis' in window) {
+          try { window.speechSynthesis.cancel(); } catch (e) {}
+        }
+        setSpeakingUI(false);
+      }
+
+      function speakText(text) {
+        if (!state.voiceEnabled || !text || !('speechSynthesis' in window)) return;
+        const banner = document.getElementById('audioUnblockBanner');
+        try {
+          window.speechSynthesis.cancel();
+          setTimeout(() => {
+            try {
+              const utter = new SpeechSynthesisUtterance(text);
+              const isIndic = state.lang !== 'en' || /[\u0900-\u097F\u0A80-\u0AFF]/.test(text);
+              const target = (getLangObj().voiceLang || 'en-IN').toLowerCase();
+              const voice =
+                availableVoices.find((v) => v.lang && v.lang.toLowerCase() === target) ||
+                availableVoices.find((v) => v.lang && v.lang.toLowerCase().startsWith(isIndic ? 'hi' : 'en')) ||
+                availableVoices[0] || null;
+              if (voice) { utter.voice = voice; utter.lang = voice.lang; }
+              else utter.lang = getLangObj().voiceLang || 'en-IN';
+              utter.rate = isIndic ? 0.95 : 1.0;
+              utter.onstart = () => { setSpeakingUI(true); if (banner) banner.classList.add('hidden'); };
+              utter.onend = () => setSpeakingUI(false);
+              utter.onerror = () => { setSpeakingUI(false); if (banner) banner.classList.remove('hidden'); };
+              window.speechSynthesis.speak(utter);
+            } catch (e) {
+              setSpeakingUI(false);
+              if (banner) banner.classList.remove('hidden');
+            }
+          }, 140);
+        } catch (e) {
+          setSpeakingUI(false);
+        }
+      }
+
+      /* 5. STORAGE HELPERS */
+      function getUsers() {
+        try { return JSON.parse(localStorage.getItem('ry_hub_users') || '[]'); } catch { return []; }
+      }
+      function saveUsers(users) { localStorage.setItem('ry_hub_users', JSON.stringify(users)); }
+      function getRecordsKey() { return state.user ? `ry_hub_records_${state.user.email}` : 'ry_hub_records_guest'; }
+      function getRecords() {
+        try { return JSON.parse(localStorage.getItem(getRecordsKey()) || '[]'); } catch { return []; }
+      }
+      function saveRecord(entry) {
+        const list = getRecords();
+        list.unshift(entry);
+        localStorage.setItem(getRecordsKey(), JSON.stringify(list.slice(0, 50)));
+      }
+
+      /* 6. UI RENDERING */
+      function showScreen(id) {
+        ['homeScreen', 'quizScreen', 'resultsScreen'].forEach((s) => {
+          document.getElementById(s).classList.toggle('hidden', s !== id);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function updateHeaderUI() {
+        const t = getT();
+        document.body.classList.toggle('devanagari-active', ['hi', 'mai', 'mr'].includes(state.lang));
+        document.getElementById('headerLangSelect').value = state.lang;
+        document.getElementById('recordsBtnLabel').textContent = t.myRecords;
+        document.getElementById('authBtnText').textContent = state.user ? state.user.name.split(' ')[0] : t.login;
+        document.getElementById('logoutBtn').classList.toggle('hidden', !state.user);
+
+        document.getElementById('voiceLabelSpan').textContent = state.voiceEnabled ? t.voiceOn : t.voiceOff;
+        document.getElementById('voiceIconSpan').textContent = state.voiceEnabled ? '🔊' : '🔇';
+
+        const autoBtn = document.getElementById('headerAutoNextToggle');
+        autoBtn.textContent = state.autoNextEnabled ? t.autoNextOn : t.autoNextOff;
+
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('labelSelectBoard', t.selectBoard);
+        setTxt('labelSelectClass', t.selectClass);
+        setTxt('labelSelectLanguage', t.selectLanguage);
+        setTxt('labelSelectBook', t.selectBook);
+        setTxt('labelSelectLevel', t.selectLevel);
+        setTxt('labelQuestionCount', t.questionCount);
+        setTxt('startQuizBtn', t.startQuiz);
+        setTxt('askAiHomeLabel', t.askAi);
+        setTxt('readAloudBtnText', t.readAloud);
+        setTxt('scoreWordLabel', t.score);
+      }
+
+      function renderSetupScreen() {
+        document.getElementById('boardContainer').innerHTML = BOARDS.map((b) => `
+          <button type="button" data-board="${b}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+            state.board === b ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-gold-400/20 bg-obsidian-800/80 text-slate-300 hover:border-gold-400/50'
+          }">${b}</button>
+        `).join('');
+        document.querySelectorAll('[data-board]').forEach((btn) => {
+          btn.onclick = () => { state.board = btn.dataset.board; renderSetupScreen(); };
+        });
+
+        document.getElementById('classContainer').innerHTML = CLASSES.map((c) => `
+          <button type="button" data-cls="${c}" class="py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+            state.cls === c ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-gold-400/20 bg-obsidian-800/80 text-slate-300 hover:border-gold-400/50'
+          }">${c}</button>
+        `).join('');
+        document.querySelectorAll('[data-cls]').forEach((btn) => {
+          btn.onclick = () => { state.cls = btn.dataset.cls; renderSetupScreen(); };
+        });
+
+        document.getElementById('langContainer').innerHTML = LANGUAGES.map((l) => `
+          <button type="button" data-lang="${l.code}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+            state.lang === l.code ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-gold-400/20 bg-obsidian-800/80 text-slate-300 hover:border-gold-400/50'
+          }">${l.native}</button>
+        `).join('');
+        document.querySelectorAll('[data-lang]').forEach((btn) => {
+          btn.onclick = () => {
+            state.lang = btn.dataset.lang;
+            localStorage.setItem('ry_hub_lang', state.lang);
+            updateHeaderUI();
+            renderSetupScreen();
+          };
+        });
+
+        document.getElementById('contextSummaryTag').textContent = `${state.board} • ${state.cls} • ${getLangObj().name}`;
+
+        document.getElementById('publisherFilterContainer').innerHTML = PUBLISHER_FILTERS.map((pf) => `
+          <button type="button" data-pub="${pf.id}" class="px-3 py-1.5 rounded-xl text-[11px] sm:text-xs font-bold border transition-all ${
+            state.publisherFilter === pf.id ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-gold-400/20 bg-obsidian-800/80 text-slate-300 hover:border-gold-400/50'
+          }">${pf.label}</button>
+        `).join('');
+        document.querySelectorAll('[data-pub]').forEach((btn) => {
+          btn.onclick = () => { state.publisherFilter = btn.dataset.pub; renderSetupScreen(); };
+        });
+
+        const visibleBooks = state.publisherFilter === 'all' ? BOOKS : BOOKS.filter((b) => b.publisher === state.publisherFilter);
+        document.getElementById('bookContainer').innerHTML = visibleBooks.map((book) => {
+          const active = state.book === book.id;
+          return `
+            <button type="button" data-book="${book.id}" class="book-card text-left focus:outline-none group">
+              <div class="book-spine relative aspect-[3/4] rounded-r-xl rounded-l-sm bg-gradient-to-br ${book.grad} p-3 flex flex-col justify-between border-2 ${
+                active ? 'border-gold-300 ring-2 ring-gold-400/40' : 'border-white/10 group-hover:border-gold-400/60'
+              }">
+                <div class="flex items-start justify-between gap-1">
+                  <span class="text-[8px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-black/55 text-gold-200 font-semibold">${book.badge}</span>
+                  ${active ? '<span class="w-5 h-5 rounded-full bg-gold-400 text-obsidian-950 text-xs font-bold flex items-center justify-center">✓</span>' : ''}
+                </div>
+                <div class="my-auto text-center px-1">
+                  <div class="text-2xl sm:text-3xl font-bold mb-1.5" style="color:${book.accent}">${book.icon}</div>
+                  <p class="font-serif font-bold text-xs sm:text-sm text-white leading-tight">${book.title}</p>
+                </div>
+                <div class="border-t border-white/15 pt-1.5 flex items-center justify-between text-[10px] text-slate-300">
+                  <span class="truncate pr-1">${state.cls} • ${book.sub}</span>
+                </div>
+              </div>
+            </button>
+          `;
+        }).join('');
+        document.querySelectorAll('[data-book]').forEach((btn) => {
+          btn.onclick = () => { state.book = btn.dataset.book; renderSetupScreen(); };
+        });
+
+        document.getElementById('levelContainer').innerHTML = LEVELS.map((l) => `
+          <button type="button" data-level="${l}" class="py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+            state.level === l ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-gold-400/20 bg-obsidian-800/80 text-slate-300 hover:border-gold-400/50'
+          }">${l}</button>
+        `).join('');
+        document.querySelectorAll('[data-level]').forEach((btn) => {
+          btn.onclick = () => { state.level = btn.dataset.level; renderSetupScreen(); };
+        });
+
+        document.getElementById('countContainer').innerHTML = COUNTS.map((cnt) => `
+          <button type="button" data-count="${cnt}" class="py-2 rounded-xl text-xs sm:text-sm font-semibold border transition-all ${
+            state.count === cnt ? 'border-gold-400 bg-gold-400/20 text-gold-100' : 'border-gold-400/20 bg-obsidian-800/80 text-slate-300 hover:border-gold-400/50'
+          }">${cnt} Qs</button>
+        `).join('');
+        document.getElementById('countContainer').insertAdjacentHTML('beforeend', `<input id="customCount" type="number" inputmode="numeric" min="1" max="50" value="${state.count}" aria-label="Number of questions (1-50)" placeholder="1-50" style="grid-column:1/-1;width:100%" class="py-2 px-3 rounded-xl border border-gold-400/40 bg-obsidian-800 text-slate-100 text-center">`);
+        const custom = document.getElementById('customCount');
+        custom.oninput = () => { const n = parseInt(custom.value, 10); if (n >= 1) state.count = Math.min(n, 50); };
+        custom.onchange = () => renderSetupScreen();
+        document.querySelectorAll('[data-count]').forEach((btn) => {
+          btn.onclick = () => { state.count = Number(btn.dataset.count); renderSetupScreen(); };
+        });
+      }
+
+      /* 7. QUIZ GAMEPLAY */
+      function clearQuizTimers() {
+        if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+        if (state.autoNextTimerId) { clearTimeout(state.autoNextTimerId); state.autoNextTimerId = null; }
+      }
+
+      function buildQuestions() {
+        const extra = window.freshQuestions ? window.freshQuestions(state.book) : [];
+        const bank = (extra.length ? extra : QUESTION_BANK[state.book] || QUESTION_BANK.ncert_math);
+        const mix = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+        const all = mix([...new Map(bank.map((q) => [q.q, q])).values()]);
+        const of = (l) => all.filter((q) => q.level === l);
+        if (state.level !== 'Mixed') return of(state.level).slice(0, state.count);
+        const easy = Math.round(state.count * 0.2), hard = Math.round(state.count * 0.3);
+        const out = [...of('Easy').slice(0, easy), ...of('Hard').slice(0, hard)];
+        out.push(...of('Medium').slice(0, state.count - out.length));
+        out.push(...all.filter((q) => !out.includes(q)).slice(0, state.count - out.length));
+        return mix(out);
+      }
+
+      function startQuiz() {
+        unlockAudio();
+        clearQuizTimers();
+        state.questions = buildQuestions();
+        state.currentIndex = 0;
+        state.score = 0;
+        state.totalTimeSpent = 0;
+        state.answers = [];
+
+        const bookObj = BOOKS.find((b) => b.id === state.book) || BOOKS[0];
+        document.getElementById('quizBookBadge').textContent = `${state.board} • ${state.cls} • ${bookObj.title}`;
+        document.getElementById('liveScoreText').textContent = '0';
+
+        showScreen('quizScreen');
+        renderQuestion();
+      }
+
+      function renderQuestion() {
+        clearQuizTimers();
+        state.answered = false;
+        const q = state.questions[state.currentIndex];
+        const total = state.questions.length;
+
+        document.getElementById('quizCounterText').textContent = `Question ${state.currentIndex + 1} of ${total}`;
+        document.getElementById('quizProgressBar').style.transform = `scaleX(${state.currentIndex / total})`;
+        document.getElementById('questionText').textContent = q.q;
+
+        document.getElementById('verdictBanner').classList.add('hidden');
+        document.getElementById('explanationBox').classList.add('hidden');
+        document.getElementById('autoNextPanel').classList.add('hidden');
+        document.getElementById('nextQuestionBtn').classList.add('hidden');
+
+        const letters = ['A', 'B', 'C', 'D'];
+        document.getElementById('optionsList').innerHTML = q.options.map((opt, idx) => `
+          <button type="button" data-opt="${idx}" style="animation-delay:${idx * 55}ms" class="opt-btn w-full text-left rounded-xl p-3.5 sm:p-4 border border-gold-400/25 bg-obsidian-800/80 hover:bg-obsidian-700 hover:border-gold-300 flex items-center gap-3 focus:outline-none">
+            <span class="opt-letter w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold border border-gold-400/35 bg-obsidian-950 text-gold-200">${letters[idx]}</span>
+            <span class="text-sm sm:text-base text-slate-100">${opt}</span>
+          </button>
+        `).join('');
+
+        document.querySelectorAll('.opt-btn').forEach((btn) => {
+          btn.onclick = () => handleAnswer(Number(btn.dataset.opt));
+        });
+
+        state.timeLeft = state.level === 'Hard' ? 15 : state.level === 'Easy' ? 25 : 20;
+        state.qStartTime = Date.now();
+        document.getElementById('timerText').textContent = `${state.timeLeft}s`;
+
+        state.timerId = setInterval(() => {
+          state.timeLeft -= 1;
+          document.getElementById('timerText').textContent = `${state.timeLeft}s`;
+          if (state.timeLeft <= 0) {
+            clearInterval(state.timerId);
+            handleAnswer(-1);
+          }
+        }, 1000);
+
+        speakText(q.q);
+      }
+
+      function handleAnswer(selectedIdx) {
+        if (state.answered) return;
+        state.answered = true;
+        clearQuizTimers();
+
+        const elapsed = Math.max(1, Math.round((Date.now() - state.qStartTime) / 1000));
+        state.totalTimeSpent += elapsed;
+
+        const q = state.questions[state.currentIndex];
+        const isCorrect = selectedIdx === q.answer;
+        const timedOut = selectedIdx === -1;
+
+        const banner = document.getElementById('verdictBanner');
+        const card = document.getElementById('questionCard');
+
+        if (isCorrect) {
+          state.score += 1;
+          banner.textContent = getT().correct;
+          banner.className = 'rounded-xl py-2.5 px-4 text-center font-serif font-bold tracking-wider text-base sm:text-lg bg-emerald-500/20 border-2 border-emerald-400 text-emerald-300 animate-pop';
+          playSound('correct');
+          speakText(getLangObj().correctVoice);
+          launchConfetti();
+        } else {
+          banner.textContent = timedOut ? getT().timeout : getT().wrong;
+          banner.className = 'rounded-xl py-2.5 px-4 text-center font-serif font-bold tracking-wider text-base sm:text-lg bg-rose-500/20 border-2 border-rose-400 text-rose-300 animate-pop';
+          card.classList.remove('animate-shake');
+          void card.offsetWidth;
+          card.classList.add('animate-shake');
+          playSound('wrong');
+          speakText(getLangObj().wrongVoice);
+        }
+        banner.classList.remove('hidden');
+
+        const scoreEl = document.getElementById('liveScoreText');
+        scoreEl.textContent = String(state.score);
+        if (isCorrect) {
+          const badge = document.getElementById('liveScoreBadge');
+          badge.classList.remove('animate-score-bump');
+          void badge.offsetWidth;
+          badge.classList.add('animate-score-bump');
+        }
+
+        state.answers.push({ q: q.q, options: q.options, selected: selectedIdx, correct: q.answer, exp: q.exp, isCorrect, timedOut });
+
+        document.querySelectorAll('.opt-btn').forEach((btn, idx) => {
+          btn.disabled = true;
+          if (idx === q.answer) {
+            btn.className = 'opt-btn w-full text-left rounded-xl p-3.5 sm:p-4 border-2 border-emerald-500 bg-emerald-500/15 flex items-center gap-3';
+            btn.querySelector('.opt-letter').className = 'opt-letter w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold bg-emerald-500 text-obsidian-950';
+          } else if (idx === selectedIdx && !isCorrect) {
+            btn.className = 'opt-btn w-full text-left rounded-xl p-3.5 sm:p-4 border-2 border-rose-500 bg-rose-500/15 flex items-center gap-3';
+            btn.querySelector('.opt-letter').className = 'opt-letter w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 text-xs font-bold bg-rose-500 text-white';
+          } else {
+            btn.classList.add('opacity-45');
+          }
+        });
+
+        const expBox = document.getElementById('explanationBox');
+        expBox.className = `rounded-xl p-4 border text-sm leading-relaxed space-y-3 ${
+          isCorrect ? 'border-emerald-500/40 bg-emerald-500/10' : 'border-rose-500/40 bg-rose-500/10'
+        }`;
+        document.getElementById('explanationText').innerHTML = `<strong class="${isCorrect ? 'text-emerald-300' : 'text-rose-300'}">Explanation:</strong> ${q.exp}`;
+
+        document.getElementById('quizProgressBar').style.transform = `scaleX(${(state.currentIndex + 1) / state.questions.length})`;
+
+        const isLast = state.currentIndex === state.questions.length - 1;
+        const nextBtn = document.getElementById('nextQuestionBtn');
+        nextBtn.textContent = isLast ? getT().viewResults : getT().nextQuestion;
+        nextBtn.classList.remove('hidden');
+
+        if (state.autoNextEnabled) {
+          const panel = document.getElementById('autoNextPanel');
+          const bar = document.getElementById('autoNextProgressBar');
+          document.getElementById('autoNextLabel').textContent = isLast ? 'Showing results in 2.2s...' : 'Next question in 2.2s...';
+          panel.classList.remove('hidden');
+
+          bar.style.transition = 'none';
+          bar.style.transform = 'scaleX(1)';
+          void bar.offsetWidth;
+          bar.style.transition = 'transform 2.2s linear';
+          bar.style.transform = 'scaleX(0)';
+
+          state.autoNextTimerId = setTimeout(goToNextStep, 2200);
+        }
+      }
+
+      function goToNextStep() {
+        clearQuizTimers();
+        if (state.currentIndex < state.questions.length - 1) {
+          state.currentIndex += 1;
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+
+      function showResults() {
+        clearQuizTimers();
+        stopSpeaking();
+        const total = state.questions.length;
+        const accuracy = total ? Math.round((state.score / total) * 100) : 0;
+        const bookObj = BOOKS.find((b) => b.id === state.book) || BOOKS[0];
+
+        document.getElementById('resultTierLabel').textContent = accuracy >= 80 ? 'Royal Champion' : accuracy >= 50 ? 'Great Progress' : 'Keep Practicing';
+        document.getElementById('resultHeading').textContent = accuracy >= 80 ? 'Outstanding!' : accuracy >= 50 ? 'Well Done!' : 'Good Attempt!';
+        document.getElementById('resultSummaryMeta').textContent = `${state.board} • ${state.cls} • ${bookObj.title} (${state.level})`;
+        document.getElementById('resultScoreText').textContent = `${state.score}/${total}`;
+        document.getElementById('resultAccuracyText').textContent = `${accuracy}%`;
+        document.getElementById('resultTimeText').textContent = `${state.totalTimeSpent}s`;
+
+        saveRecord({
+          date: new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }),
+          board: state.board, cls: state.cls, book: bookObj.title, level: state.level,
+          score: `${state.score}/${total}`, accuracy,
+        });
+
+        document.getElementById('reviewContainer').innerHTML = state.answers.map((a, i) => `
+          <div class="rounded-xl p-4 bg-obsidian-950/75 border border-gold-400/15 space-y-1.5 text-xs sm:text-sm">
+            <div class="flex items-start justify-between gap-2">
+              <p class="font-semibold text-slate-100"><span class="text-gold-300 mr-1">Q${i + 1}.</span>${a.q}</p>
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold flex-shrink-0 ${a.isCorrect ? 'bg-emerald-500/20 text-emerald-300' : 'bg-rose-500/20 text-rose-300'}">
+                ${a.isCorrect ? 'Correct' : a.timedOut ? 'Timeout' : 'Wrong'}
+              </span>
+            </div>
+            <p class="text-slate-400">Your answer: <span class="${a.isCorrect ? 'text-emerald-400' : 'text-rose-400'} font-medium">${a.timedOut ? 'None' : a.options[a.selected]}</span></p>
+            ${!a.isCorrect ? `<p class="text-slate-400">Correct answer: <span class="text-emerald-400 font-medium">${a.options[a.correct]}</span></p>` : ''}
+            <p class="text-slate-500 text-xs italic">${a.exp}</p>
+          </div>
+        `).join('');
+
+        showScreen('resultsScreen');
+      }
+
+      /* 8. RECORDS & AUTH */
+      function renderRecordsModal() {
+        const list = getRecords();
+        document.getElementById('recordsOwnerText').textContent = state.user
+          ? `Account: ${state.user.name} (${state.user.email})`
+          : 'Guest Mode — Saved locally';
+        const tbody = document.getElementById('recordsTableBody');
+        if (!list.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-10 text-center text-slate-400">No saved quiz records yet.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = list.map((r) => `
+          <tr class="hover:bg-obsidian-800/50">
+            <td class="py-2.5 px-2 whitespace-nowrap text-slate-400">${r.date}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap">${r.board}</td>
+            <td class="py-2.5 px-2 whitespace-nowrap">${r.cls}</td>
+            <td class="py-2.5 px-2 font-medium text-gold-100">${r.book}</td>
+            <td class="py-2.5 px-2">${r.level}</td>
+            <td class="py-2.5 px-2 font-semibold">${r.score}</td>
+            <td class="py-2.5 px-2 text-right font-bold ${r.accuracy >= 80 ? 'text-emerald-400' : r.accuracy >= 50 ? 'text-amber-300' : 'text-rose-400'}">${r.accuracy}%</td>
+          </tr>
+        `).join('');
+      }
+
+      function setAuthTab(mode) {
+        state.authMode = mode;
+        const isUp = mode === 'signup';
+        document.getElementById('authNameField').classList.toggle('hidden', !isUp);
+        document.getElementById('authSubmitBtn').textContent = isUp ? 'Create Account' : 'Sign In';
+        document.getElementById('tabSignIn').className = !isUp
+          ? 'py-2 rounded-lg text-xs font-bold bg-gold-400/20 text-gold-200 border border-gold-400/40'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200';
+        document.getElementById('tabSignUp').className = isUp
+          ? 'py-2 rounded-lg text-xs font-bold bg-gold-400/20 text-gold-200 border border-gold-400/40'
+          : 'py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-slate-200';
+        document.getElementById('authErrorText').classList.add('hidden');
+      }
+
+      /* 9. RY AI TUTOR (Safe Offline Fallback + Optional Gemini API) */
+      function appendAiMessage(role, text) {
+        const list = document.getElementById('aiMessagesList');
+        const div = document.createElement('div');
+        div.className = role === 'user'
+          ? 'ml-8 rounded-xl p-3 bg-gold-400/20 border border-gold-400/35 text-gold-100 text-right'
+          : 'mr-4 rounded-xl p-3 bg-obsidian-950/85 border border-gold-400/20 text-slate-200 whitespace-pre-wrap';
+        div.textContent = text;
+        list.appendChild(div);
+        list.scrollTop = list.scrollHeight;
+        return div;
+      }
+
+      function buildOfflineAiReply(promptText) {
+        const currentQ = state.questions[state.currentIndex];
+        const bookObj = BOOKS.find((b) => b.id === state.book) || BOOKS[0];
+        const lower = promptText.toLowerCase();
+
+        if (lower.includes('practice') || lower.includes('mcq')) {
+          const sample = (QUESTION_BANK[state.book] || QUESTION_BANK.ncert_math)[0];
+          return `Practice MCQ (${bookObj.title}):\n${sample.q}\n${sample.options.map((o, i) => `${['A', 'B', 'C', 'D'][i]}) ${o}`).join('\n')}\nAnswer: ${sample.options[sample.answer]}`;
+        }
+        if (currentQ && (lower.includes('hint') || lower.includes('explain'))) {
+          return lower.includes('hint')
+            ? `Hint for "${currentQ.q}": Focus on the core rule in ${bookObj.title} (${state.cls}) before eliminating wrong choices.`
+            : `Explanation: ${currentQ.exp}`;
+        }
+        return `RY AI Tutor (${state.board} • ${state.cls} • ${bookObj.title}): Try answering the active question first, or click "Practice MCQ" for an instant drill.`;
+      }
+      async function askAiTutor(promptText) {
+        document.getElementById('aiDrawer').classList.remove('hidden');
+        appendAiMessage('user', promptText);
+        const bubble = appendAiMessage('ai', 'Thinking... ⏳');
+
+        const apiKey = '';
+        if (!apiKey) {
+          bubble.textContent = buildOfflineAiReply(promptText);
+          return;
+        }
+
+        try {
+          const bookObj = BOOKS.find((b) => b.id === state.book) || BOOKS[0];
+          const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }] }],
+              systemInstruction: { parts: [{ text: `You are RY AI Tutor for ${state.board} ${state.cls} ${bookObj.title} in ${getLangObj().name}.` }] },
+            }),
+          });
+          if (!res.ok) throw new Error('API error');
+          const data = await res.json();
+          bubble.textContent = data?.candidates?.[0]?.content?.parts?.[0]?.text || buildOfflineAiReply(promptText);
+        } catch (e) {
+          bubble.textContent = buildOfflineAiReply(promptText);
+        }
+      }
+
+      /* 10. EVENT BINDINGS & INIT */
+      function bindEvents() {
+        document.getElementById('headerLangSelect').onchange = (e) => {
+          state.lang = e.target.value;
+          localStorage.setItem('ry_hub_lang', state.lang);
+          updateHeaderUI();
+          renderSetupScreen();
+        };
+
+        document.getElementById('brandHomeBtn').onclick = () => { clearQuizTimers(); stopSpeaking(); showScreen('homeScreen'); };
+
+        document.getElementById('headerVoiceToggle').onclick = () => {
+          state.voiceEnabled = !state.voiceEnabled;
+          if (!state.voiceEnabled) stopSpeaking();
+          updateHeaderUI();
+        };
+
+        document.getElementById('headerAutoNextToggle').onclick = () => {
+          state.autoNextEnabled = !state.autoNextEnabled;
+          if (!state.autoNextEnabled && state.autoNextTimerId) {
+            clearTimeout(state.autoNextTimerId);
+            state.autoNextTimerId = null;
+            document.getElementById('autoNextPanel').classList.add('hidden');
+          }
+          updateHeaderUI();
+        };
+
+        document.getElementById('startQuizBtn').onclick = startQuiz;
+        document.getElementById('exitQuizBtn').onclick = () => { clearQuizTimers(); stopSpeaking(); showScreen('homeScreen'); };
+        document.getElementById('nextQuestionBtn').onclick = goToNextStep;
+        document.getElementById('pauseAutoNextBtn').onclick = () => {
+          if (state.autoNextTimerId) { clearTimeout(state.autoNextTimerId); state.autoNextTimerId = null; }
+          document.getElementById('autoNextPanel').classList.add('hidden');
+        };
+
+        const triggerRead = () => {
+          unlockAudio();
+          state.voiceEnabled = true;
+          updateHeaderUI();
+          const q = state.questions[state.currentIndex];
+          if (q) speakText(q.q);
+        };
+        document.getElementById('readAloudBtn').onclick = triggerRead;
+        document.getElementById('retryAudioBtn').onclick = triggerRead;
+
+        document.getElementById('askHintBtn').onclick = () => {
+          const q = state.questions[state.currentIndex];
+          if (q) askAiTutor(`Give a short hint for: ${q.q}`);
+        };
+
+        document.getElementById('playAgainBtn').onclick = startQuiz;
+        document.getElementById('resultHomeBtn').onclick = () => showScreen('homeScreen');
+
+        document.getElementById('openRecordsBtn').onclick = () => {
+          renderRecordsModal();
+          document.getElementById('recordsModal').classList.remove('hidden');
+        };
+        document.getElementById('closeRecordsBtn').onclick = () => document.getElementById('recordsModal').classList.add('hidden');
+        document.getElementById('clearRecordsBtn').onclick = () => {
+          localStorage.removeItem(getRecordsKey());
+          renderRecordsModal();
+        };
+
+        document.getElementById('openAuthBtn').onclick = () => document.getElementById('authModal').classList.remove('hidden');
+        document.getElementById('closeAuthBtn').onclick = () => document.getElementById('authModal').classList.add('hidden');
+        document.getElementById('tabSignIn').onclick = () => setAuthTab('signin');
+        document.getElementById('tabSignUp').onclick = () => setAuthTab('signup');
+        document.getElementById('quickGuestBtn').onclick = () => {
+          state.user = { name: 'Ranjeet Yadav', email: 'guest@ranjeetyadav.hub' };
+          localStorage.setItem('ry_hub_active_user', JSON.stringify(state.user));
+          updateHeaderUI();
+          document.getElementById('authModal').classList.add('hidden');
+        };
+        document.getElementById('logoutBtn').onclick = () => {
+          state.user = null;
+          localStorage.removeItem('ry_hub_active_user');
+          updateHeaderUI();
+          document.getElementById('authModal').classList.add('hidden');
+        };
+        document.getElementById('authForm').onsubmit = (e) => {
+          e.preventDefault();
+          const name = document.getElementById('authNameInput').value.trim();
+          const email = document.getElementById('authEmailInput').value.trim().toLowerCase();
+          const pass = document.getElementById('authPasswordInput').value;
+          const errEl = document.getElementById('authErrorText');
+          const users = getUsers();
+
+          if (state.authMode === 'signup') {
+            if (!name) { errEl.textContent = 'Please enter your full name.'; errEl.classList.remove('hidden'); return; }
+            if (users.find((u) => u.email === email)) { errEl.textContent = 'Account already exists.'; errEl.classList.remove('hidden'); return; }
+            users.push({ name, email, pass });
+            saveUsers(users);
+            state.user = { name, email };
+          } else {
+            const match = users.find((u) => u.email === email && u.pass === pass);
+            if (!match) { errEl.textContent = 'Invalid credentials. Try Sign Up or Guest.'; errEl.classList.remove('hidden'); return; }
+            state.user = { name: match.name, email: match.email };
+          }
+
+          localStorage.setItem('ry_hub_active_user', JSON.stringify(state.user));
+          updateHeaderUI();
+          document.getElementById('authModal').classList.add('hidden');
+        };
+
+        document.getElementById('aiFabBtn').onclick = () => document.getElementById('aiDrawer').classList.toggle('hidden');
+        document.getElementById('openAiFromHomeBtn').onclick = () => document.getElementById('aiDrawer').classList.remove('hidden');
+        document.getElementById('closeAiDrawerBtn').onclick = () => document.getElementById('aiDrawer').classList.add('hidden');
+        document.getElementById('aiExplainBtn').onclick = () => askAiTutor('Explain the current question');
+        document.getElementById('aiHintQuickBtn').onclick = () => askAiTutor('Give me a hint');
+        document.getElementById('aiPracticeBtn').onclick = () => askAiTutor('Generate a practice MCQ');
+        document.getElementById('aiChatForm').onsubmit = (e) => {
+          e.preventDefault();
+          const inp = document.getElementById('aiChatInput');
+          const txt = inp.value.trim();
+          if (!txt) return;
+          inp.value = '';
+          askAiTutor(txt);
+        };
+      }
+
+      try {
+        const savedUser = localStorage.getItem('ry_hub_active_user');
+        if (savedUser) state.user = JSON.parse(savedUser);
+      } catch (e) { state.user = null; }
+
+      initBackgroundCanvas();
+      updateHeaderUI();
+      renderSetupScreen();
+      bindEvents();
+    })();
+  </script>
+  <script src="questions-addon.js"></script>
+<footer class="ry-footer">
+  <p>
+    Made by <strong>Ranjeet Yadav</strong> •
+    <a
+      href="https://www.instagram.com/Yadav_ranjeet_45/"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label="Open Ranjeet Yadav Instagram profile"
+    >
+      @Yadav_ranjeet_45
+    </a>
+  </p>
+</footer>
+</body>
+</html>
